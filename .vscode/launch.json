@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Hangman Website (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/webapp.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run Console Hangman CLI",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/cli_hangman.py",
+      "console": "integratedTerminal"
+    }
+  ]
+}

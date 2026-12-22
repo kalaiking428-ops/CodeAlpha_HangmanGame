@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordGuard AI — Admin Command Center</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WG</div>
+      <div>
+        <div class="brand-title">WordGuard Admin Center</div>
+        <div class="brand-sub">Word Bank Curation · Players · Match Logs</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="user-pill"><span>{{ user.full_name }}</span><span class="role-badge admin">admin</span></div>
+      <a class="btn btn-sm" href="/dashboard">Play Arena</a>
+      <button class="btn btn-sm btn-danger" id="logoutBtn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Players</div><div class="kpi-value" id="admUsersCount">—</div><div class="kpi-sub" id="admActiveUsers">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Matches</div><div class="kpi-value" id="admGamesCount">—</div><div class="kpi-sub" id="admWinRate">Win Rate: —</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Word Bank</div><div class="kpi-value" id="admWordsCount">—</div><div class="kpi-sub">Classic + Extended packs</div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-admtab="words" type="button">Word Bank Manager</button>
+      <button class="tab-btn" data-admtab="matches" type="button">Global Match Logs</button>
+      <button class="tab-btn" data-admtab="users" type="button">User & Role Management</button>
+      <button class="tab-btn" data-admtab="audit" type="button">Audit Trail</button>
+    </div>
+
+    <div id="adminAlert" class="alert alert-error hidden"></div>
+
+    <section id="admTabWords" class="grid-2">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Add Word to Bank</h2></div>
+        <form id="addWordForm">
+          <div class="field"><label>Word (letters only)</label><input class="input" id="newWord" required pattern="[A-Za-z]+" /></div>
+          <div class="field"><label>Category</label><input class="input" id="newCategory" placeholder="e.g. Algorithms" required /></div>
+          <div class="field"><label>Hint</label><input class="input" id="newHint" placeholder="Clue shown on hint request" required /></div>
+          <div class="field"><label>Pack</label><select class="select" id="newPack"><option value="extended">Extended</option><option value="classic">Classic</option></select></div>
+          <button class="btn btn-primary" type="submit" style="width: 100%;">Add Word</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Current Word Bank</h2></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Word</th><th>Category</th><th>Pack</th><th>Hint</th><th>Action</th></tr></thead><tbody id="wordsTableBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="admTabMatches" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">All Player Matches</h2>
+        <a class="btn btn-sm btn-primary" href="/api/admin/export-csv">Export CSV</a>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>ID</th><th>Player</th><th>Word</th><th>Pack</th><th>Wrong</th><th>Status</th><th>Score</th><th>Timestamp</th></tr></thead><tbody id="admGamesBody"></tbody></table>
+      </div>
+    </section>
+
+    <section id="admTabUsers" class="grid-2 hidden">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Create User / Admin</h2></div>
+        <form id="adminCreateUserForm">
+          <div class="field"><label>Full Name</label><input class="input" id="newFullName" required /></div>
+          <div class="field"><label>Username</label><input class="input" id="newUsername" required /></div>
+          <div class="field"><label>Email</label><input class="input" id="newEmail" type="email" required /></div>
+          <div class="field"><label>Password</label><input class="input" id="newPassword" type="password" minlength="6" required /></div>
+          <div class="field"><label>Role</label><select class="select" id="newRole"><option value="user">Player (User)</option><option value="admin">Admin</option></select></div>
+          <button class="btn btn-primary" type="submit" style="width: 100%;">Create Account</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Registered Accounts</h2></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Controls</th></tr></thead><tbody id="admUsersBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="admTabAudit" class="card hidden">
+      <div class="card-header"><h2 class="card-title">Security Audit Trail</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Actor</th><th>Action</th><th>Details</th><th>Timestamp</th></tr></thead><tbody id="admAuditBody"></tbody></table></div>
+    </section>
+  </main>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

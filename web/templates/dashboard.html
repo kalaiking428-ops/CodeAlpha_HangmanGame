@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WordGuard AI — Hangman Player Arena</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">WG</div>
+      <div>
+        <div class="brand-title">WordGuard AI Arena</div>
+        <div class="brand-sub">Python Task 1 · Interactive Hangman Portal</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="user-pill"><span>{{ user.full_name }}</span><span class="role-badge {{ user.role }}">{{ user.role }}</span></div>
+      {% if user.role == "admin" %}<a class="btn btn-sm" href="/admin">Admin Portal</a>{% endif %}
+      <button class="btn btn-sm btn-danger" id="logoutBtn" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Games Played</div><div class="kpi-value" id="kpiPlayed">0</div><div class="kpi-sub">Completed rounds</div></div>
+      <div class="kpi-card"><div class="kpi-label">Win Rate</div><div class="kpi-value" id="kpiWinRate">0%</div><div class="kpi-sub">Max 6 wrong guesses</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Score</div><div class="kpi-value" id="kpiScore">0</div><div class="kpi-sub">Points earned</div></div>
+      <div class="kpi-card"><div class="kpi-label">Current Category</div><div class="kpi-value" id="kpiCategory" style="font-size: 20px;">—</div><div class="kpi-sub" id="kpiPack">—</div></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPlay" type="button">Play Hangman</button>
+      <button class="tab-btn" id="tabLeaderboard" type="button">Leaderboard & My History</button>
+    </div>
+
+    <div id="playSection" class="grid-2">
+      <!-- Left: SVG Gallows & Controls -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Gallows Status</h2>
+          <span class="muted" id="wrongCounter">Wrong: 0 / 6</span>
+        </div>
+        <div style="display: flex; justify-content: center; padding: 10px; background: var(--bg-elevated); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px;">
+          <svg width="210" height="220" viewBox="0 0 210 220">
+            <line x1="20" y1="205" x2="140" y2="205" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="55" y1="205" x2="55" y2="20" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="55" y1="20" x2="140" y2="20" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+            <line x1="140" y1="20" x2="140" y2="48" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+            <circle id="part1" cx="140" cy="68" r="19" stroke="#f472b6" stroke-width="4" fill="none" class="hidden"/>
+            <line id="part2" x1="140" y1="87" x2="140" y2="140" stroke="#f472b6" stroke-width="4" stroke-linecap="round" class="hidden"/>
+            <line id="part3" x1="140" y1="100" x2="112" y2="122" stroke="#f472b6" stroke-width="4" stroke-linecap="round" class="hidden"/>
+            <line id="part4" x1="140" y1="100" x2="168" y2="122" stroke="#f472b6" stroke-width="4" stroke-linecap="round" class="hidden"/>
+            <line id="part5" x1="140" y1="140" x2="116" y2="178" stroke="#f472b6" stroke-width="4" stroke-linecap="round" class="hidden"/>
+            <line id="part6" x1="140" y1="140" x2="164" y2="178" stroke="#f472b6" stroke-width="4" stroke-linecap="round" class="hidden"/>
+          </svg>
+        </div>
+        <div class="field">
+          <label for="packSelect">Word Pack</label>
+          <select class="select" id="packSelect">
+            <option value="all">Full Tech Word Bank</option>
+            <option value="classic">Classic 5-Word Pack (CodeAlpha Scope)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary" id="newGameBtn" type="button" style="flex: 1;">New Game</button>
+          <button class="btn" id="hintBtn" type="button">Show Hint (-20 pts)</button>
+        </div>
+      </div>
+
+      <!-- Right: Word & Keyboard -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Guess the Secret Word</h2>
+          <span class="muted">Use on-screen or physical keyboard</span>
+        </div>
+        <div id="gameBanner" class="alert hidden"></div>
+        <div class="word-display" id="wordDisplay">_ _ _ _ _</div>
+        <div id="hintBox" class="muted hidden" style="margin-bottom: 14px; padding: 10px 12px; background: var(--bg-elevated); border-radius: 10px;"></div>
+        <div class="keyboard" id="keyboard"></div>
+      </div>
+    </div>
+
+    <div id="historySection" class="grid-2 hidden">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Global Player Leaderboard</h2></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Rank</th><th>Player</th><th>Games</th><th>Wins</th><th>Total Score</th></tr></thead><tbody id="leaderboardBody"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">My Match History</h2></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Word</th><th>Category</th><th>Wrong</th><th>Result</th><th>Score</th><th>Date</th></tr></thead><tbody id="myGamesBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
